@@ -24,12 +24,18 @@ app.get('/api/hello', function (req, res) {
   res.json({ greeting: 'hello API' });
 });
 
-app.get('/api/whoami',(req,res) =>{
-  let yourIP = req.ip;
-  let yourLanguage = req.header("accept-language");
-  let yourSoftware = req.header("user-agent");
-  res.json({ipaddress : yourIP, language : yourLanguage, software : yourSoftware});
+app.get('/api/whoami', (req, res) => {
+  let ip = req.headers['x-forwarded-for'] || req.socket.remoteAddress;
+  if (ip === '::1') ip = '127.0.0.1';
+  if (ip.startsWith('::ffff:')) ip = ip.slice(7);
+
+  res.json({
+    ipaddress: ip,
+    language: req.get('Accept-Language'),
+    software: req.get('User-Agent')
+  });
 });
+
 
 // listen for requests :)
 var listener = app.listen(process.env.PORT || 3000, function () {
